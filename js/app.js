@@ -277,7 +277,7 @@ addEventListener("resize",mPill);
 /* Hitung naik angka besar: dari 0 saat masuk, dari nilai lama ke nilai baru saat data berubah */
 function cu(r,anim,old){if(!AN)return;$$("[data-n]",r).forEach((n,i)=>{const to=+n.dataset.n,d=+n.dataset.d||0,a=anim?0:old&&old[i]!=null?old[i]:to; // data-d = jumlah desimal (default 0), data-s = satuan
  if(a!=to){const ms=anim?COUNT_MS:600,s=n.dataset.s||"";if(d>0)hitungNaikD(n,a,to,ms,s,d);else hitungNaik(n,a,to,ms,s)}})}
-function draw(id,anim){const el=$("#k-"+id);if(!el)return;el.classList.toggle("na",!anim);el.classList.toggle("pra",!!(anim&&AN&&ISI_ANIMASI&&IA[id])); // pra = isi disembunyikan sampai resep animasi mulai (mencegah isi tampil penuh dulu baru beranimasi)
+function draw(id,anim){const el=$("#k-"+id);if(!el)return;el.classList.toggle("na",!anim);const tahanDashboard=HAL!="dashboard";el.classList.toggle("pra",!!(anim&&AN&&ISI_ANIMASI&&IA[id]&&tahanDashboard)); // Dashboard tidak menahan isi: kartu lain tetap memakai .pra
  const fk=id=="kalagenda"?fkS(el):null,old=$$("[data-n]",el).map(n=>+n.dataset.n),md=anim?"masuk":"diam"; // fk: fokus kartu Agenda Kalender dipertahankan saat digambar ulang
  try{if(!S)throw 0;el.innerHTML=R[id]()}catch(e){el.classList.remove("pra");el.innerHTML=`<div class="err"><p>Gagal memuat data.</p><div><button class="btn b1" data-a="retry" data-v="${id}">Coba lagi</button></div></div>`;return}
  if(id=="tabel")drawT(md);if(id=="kalender")drawCal(md);if(id=="mtabel")drawM(md);if(id=="mktabel")drawMK(md);if(fk){const x=$(fk,el);if(x)x.focus({preventScroll:true})}cu(el,anim,old);if(anim)isiAnim(id,el)}
@@ -404,8 +404,10 @@ function masukJudul(m){if(!AN)return;const h=$("h1",m),p=$(".ph p,.hello p",m);
  if(p)p.animate({opacity:[0,1]},{duration:600,delay:120,easing:EO,fill:"backwards"});
  $$(".pha>*",m).forEach((e,i)=>_ea(e,{opacity:[0,1],transform:["translateY(-8px)","none"]},400,300+i*60))}
 /* Kartu di bawah layar muncul saat discroll (kelas ts = ikut aturan ini, tsh = tersembunyi, tsd = selesai) */
-function scrollMuncul(cs){if(!AN)return;const io=new IntersectionObserver(es=>es.forEach(x=>{if(!x.isIntersecting)return;const c=x.target;io.unobserve(c);c.classList.remove("tsh");c.classList.add("tsd")} ),{rootMargin:"0px 0px -6% 0px",threshold:0});
- cs.forEach(c=>{const r=c.getBoundingClientRect();if(r.top>innerHeight*.92||r.bottom<=0){c.classList.add("ts","tsh");io.observe(c)}})}
+function scrollMuncul(cs){if(!AN)return;
+ const tampil=c=>{c.classList.remove("tsh");c.classList.add("tsd")};
+ const io=new IntersectionObserver(es=>es.forEach(x=>{if(!x.isIntersecting)return;const c=x.target;io.unobserve(c);clearTimeout(c._tm);tampil(c)}),{rootMargin:"0px 0px -2% 0px",threshold:.01});
+ cs.forEach(c=>{const r=c.getBoundingClientRect();if(r.top>innerHeight*.92||r.bottom<=0){c.classList.add("ts","tsh");io.observe(c);c._tm=setTimeout(()=>tampil(c),HAL=="dashboard"?900:1800)}})}
 function bunyi(){if(!AN)return;const b=$("#bn svg");if(b)b.animate({transform:["rotate(0)","rotate(14deg)","rotate(-12deg)","rotate(8deg)","rotate(-4deg)","rotate(0)"]},{duration:700,easing:"ease-in-out"})}
 function kalAnim(b,md){b.classList.toggle("na",md=="diam");const ar=K.arah,fd=K.fade;K.arah=K.fade=0;if(!AN||md=="diam")return;
  if(md=="masuk"){if(K.mode=="agenda")stagger($$(".kgp",b));else $$(".kd",b).slice(0,MAKS_SEL).forEach((c,i)=>c.animate({opacity:[0,1],transform:["scale(.92)","none"]},{duration:300,delay:((i/7|0)+i%7)*25,easing:EO,fill:"backwards"}));return}
